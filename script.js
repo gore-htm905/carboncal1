@@ -651,9 +651,16 @@ function renderResources() {
           <p>Answers to common questions about the calculator, grades and benchmarks.</p>
         </div>
         <div class="resource-card reveal reveal-up" style="transition-delay:180ms">
-          <div class="rs-icon">${icon("mountain", 22)}</div>
-          <h3>Coming soon</h3>
-          <p>Community challenges and monthly impact reports for every member.</p>
+          <div class="rs-icon">${icon("book", 22)}</div>
+          <h3>Eco Habit Planner</h3>
+          <p>Explore practical everyday sustainability habits and plan low-carbon lifestyle actions.</p>
+          <div style="margin-top:0.75rem;"><a href="resources.html" class="btn btn-ghost btn-sm">Open Habit Planner →</a></div>
+        </div>
+        <div class="resource-card reveal reveal-up" style="transition-delay:240ms">
+          <div class="rs-icon">${icon("globe", 22)}</div>
+          <h3>Distance Calculator</h3>
+          <p>Calculate travel distances between geographical locations to plan cleaner commute journeys.</p>
+          <div style="margin-top:0.75rem;"><a href="location.html" class="btn btn-ghost btn-sm">Calculate Distance →</a></div>
         </div>
       </div>
       <div style="text-align:center;margin-top:2rem;">
@@ -769,6 +776,14 @@ function renderContact() {
           <div>
             <h3>Response time</h3>
             <p>We usually reply within one business day.</p>
+          </div>
+        </div>
+        <div class="contact-card reveal reveal-up" style="transition-delay:240ms">
+          <div class="ct-icon">${icon("mail", 22)}</div>
+          <div>
+            <h3>Share Feedback</h3>
+            <p>Have ideas, suggestions, or reviews? Help us shape a more useful EcoTrack experience.</p>
+            <div style="margin-top:0.5rem;"><a href="feedback.html" class="btn btn-ghost btn-sm">Share Feedback →</a></div>
           </div>
         </div>
       </div>

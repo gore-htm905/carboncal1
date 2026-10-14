@@ -1,0 +1,9 @@
+{
+  "name": "ecotrack-netlify-functions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Netlify serverless functions for EcoTrack feedback administration",
+  "dependencies": {
+    "@supabase/supabase-js": "^2"
+  }
+}

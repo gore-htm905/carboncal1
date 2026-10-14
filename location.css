@@ -1,0 +1,385 @@
+/* ============================================================
+   EcoTrack — Location Utility & Geolocation API Demo Styles
+   ============================================================ */
+
+.loc-body {
+  font-family: var(--font-body, 'IBM Plex Sans', sans-serif);
+  background-color: var(--color-bg, #F7F9F6);
+  color: var(--color-text, #1F2A22);
+  line-height: 1.6;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ambient background */
+.loc-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.loc-blob {
+  position: absolute;
+  filter: blur(80px);
+  opacity: 0.28;
+  border-radius: 50%;
+}
+.loc-blob-a {
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, #2DBE8E 0%, #0F9D6E 100%);
+  top: -100px;
+  left: -100px;
+}
+.loc-blob-b {
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, #F5A524 0%, #D98E14 100%);
+  bottom: 5%;
+  right: -80px;
+}
+
+/* Topbar */
+.loc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border, #E2E8E3);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.loc-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text, #1F2A22);
+  text-decoration: none;
+}
+.loc-brand .logo {
+  color: var(--color-brand, #0F9D6E);
+  display: flex;
+}
+.loc-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.loc-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-brand, #0F9D6E);
+  text-decoration: none;
+  background: var(--color-brand-tint, #EAF4EE);
+  padding: 0.5rem 1.1rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+.loc-btn-ghost:hover {
+  background: #DCF0E4;
+  border-color: #BBE3CA;
+}
+
+/* Main Container */
+.loc-main {
+  width: min(92%, 960px);
+  margin: 0 auto;
+  padding: 3.5rem 0 5rem;
+}
+
+.loc-header {
+  text-align: center;
+  max-width: 46rem;
+  margin: 0 auto 3rem;
+}
+.loc-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-brand, #0F9D6E);
+  background: var(--color-brand-tint, #EAF4EE);
+  padding: 0.35rem 0.9rem;
+  border-radius: 9999px;
+  margin-bottom: 0.9rem;
+}
+.loc-header h1 {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700;
+  color: var(--color-text, #1F2A22);
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+.loc-header p {
+  color: var(--color-text-secondary, #5B6558);
+  font-size: 1.05rem;
+}
+
+/* Card Containers */
+.loc-card {
+  background: #ffffff;
+  border: 1px solid var(--color-border, #E2E8E3);
+  border-radius: 24px;
+  padding: 2.25rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 16px rgba(15, 40, 28, 0.05);
+}
+.loc-card h2 {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.4rem;
+  color: var(--color-text, #1F2A22);
+  margin-bottom: 0.5rem;
+}
+.loc-card-sub {
+  color: var(--color-text-secondary, #5B6558);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Privacy Notice */
+.loc-privacy-box {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.88rem;
+  color: #166534;
+}
+.loc-privacy-box svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+/* Coordinates Display Box */
+.loc-coords-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.loc-coord-item {
+  background: #F9FAF8;
+  border: 1px solid var(--color-border, #E2E8E3);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+}
+.loc-coord-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #8A9186);
+  margin-bottom: 0.35rem;
+}
+.loc-coord-val {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-brand, #0F9D6E);
+}
+
+/* Buttons */
+.loc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--color-brand, #0F9D6E);
+  color: #ffffff;
+  border: none;
+  padding: 0.75rem 1.6rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.loc-btn-primary:hover {
+  background: #0B7C57;
+  transform: translateY(-1px);
+}
+.loc-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Status / Alert Banners */
+.loc-status-banner {
+  padding: 0.85rem 1.25rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+  display: none;
+}
+.loc-status-banner.error {
+  display: block;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+}
+.loc-status-banner.success {
+  display: block;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #166534;
+}
+.loc-status-banner.loading {
+  display: block;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1E40AF;
+}
+
+/* Form for Destination Coordinates */
+.loc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.loc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.loc-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text, #1F2A22);
+}
+.loc-field input {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-border, #E2E8E3);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: #ffffff;
+  color: var(--color-text, #1F2A22);
+}
+.loc-field input:focus {
+  outline: none;
+  border-color: var(--color-brand, #0F9D6E);
+  box-shadow: 0 0 0 3px rgba(15, 157, 110, 0.25);
+}
+.loc-field-help {
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #8A9186);
+}
+
+/* Presets */
+.loc-presets-wrap {
+  margin-bottom: 1.5rem;
+}
+.loc-presets-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #5B6558);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+.loc-presets-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.loc-preset-pill {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: 9999px;
+  background: #F3F6F4;
+  border: 1px solid var(--color-border, #E2E8E3);
+  color: var(--color-text, #1F2A22);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.loc-preset-pill:hover {
+  background: #EAF4EE;
+  border-color: #BBE3CA;
+  color: var(--color-brand, #0F9D6E);
+}
+
+/* Result Area */
+.loc-distance-result {
+  display: none;
+  background: linear-gradient(135deg, #F0FDF4 0%, #E8F7EE 100%);
+  border: 1px solid #A7F3D0;
+  border-radius: 18px;
+  padding: 1.75rem;
+  margin-top: 1.5rem;
+  text-align: center;
+}
+.loc-distance-result.visible {
+  display: block;
+}
+.loc-res-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-brand-dark, #0B7C57);
+  margin-bottom: 0.5rem;
+}
+.loc-res-number {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  color: var(--color-brand, #0F9D6E);
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.loc-res-detail {
+  font-size: 0.92rem;
+  color: var(--color-text-secondary, #5B6558);
+}
+
+/* Haversine Formula Reference */
+.loc-formula-card {
+  background: #F9FAF8;
+  border: 1px solid var(--color-border, #E2E8E3);
+  border-radius: 18px;
+  padding: 1.5rem;
+  font-size: 0.88rem;
+  color: var(--color-text-secondary, #5B6558);
+}
+.loc-formula-card h3 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-text, #1F2A22);
+}
+.loc-formula-card code {
+  font-family: var(--font-mono, monospace);
+  background: #EFF2EE;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.84rem;
+  color: #0B7C57;
+}
+
+/* Footer */
+.loc-footer {
+  text-align: center;
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--color-border, #E2E8E3);
+  color: var(--color-text-muted, #8A9186);
+  font-size: 0.88rem;
+}

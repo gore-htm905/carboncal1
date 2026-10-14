@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0F9D6E" />
+    <title>Share Your Feedback – EcoTrack</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="feedback.css" />
+    <!-- Supabase CDN and Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+</head>
+<body class="fb-body">
+    <!-- Ambient background -->
+    <div class="fb-bg" aria-hidden="true">
+        <div class="fb-blob fb-blob-a"></div>
+        <div class="fb-blob fb-blob-b"></div>
+    </div>
+
+    <!-- Topbar Navigation -->
+    <header class="fb-topbar">
+        <a class="fb-brand" href="index.html">
+            <span class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+            <span>EcoTrack</span>
+        </a>
+        <div class="fb-nav-actions">
+            <a href="resources.html" class="fb-btn-ghost">📚 Habit Planner</a>
+            <a href="location.html" class="fb-btn-ghost">📍 Distance Calculator</a>
+            <a href="index.html" class="fb-btn-ghost">← Back to Site</a>
+        </div>
+    </header>
+
+    <main class="fb-main">
+        <!-- Page Header -->
+        <div class="fb-header">
+            <span class="fb-eyebrow">Community Voice</span>
+            <h1>Share Your <span class="text-gradient">Feedback</span></h1>
+            <p>Help us improve EcoTrack. Share your reviews, ideas, and suggestions for future sustainability features.</p>
+        </div>
+
+        <!-- Feedback Form Card -->
+        <section class="fb-card">
+            <!-- Success Confirmation Box -->
+            <div class="fb-success-box" id="fb-success-box" role="alert">
+                <div class="fb-success-title">🎉 Thank You! Your Feedback Has Been Saved.</div>
+                <p>We appreciate you taking the time to share your thoughts. Your suggestions help us shape a better EcoTrack.</p>
+            </div>
+
+            <!-- Error Notification Box -->
+            <div class="fb-error-box" id="fb-error-box" role="alert"></div>
+
+            <form id="feedback-form" class="fb-form" novalidate>
+                <!-- 1. Name -->
+                <div class="fb-group">
+                    <label for="fb-name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="fb-name" class="fb-input" placeholder="e.g. Alex Morgan" autocomplete="name" required />
+                    <span class="fb-error" id="fb-err-name"></span>
+                </div>
+
+                <!-- 2. Email -->
+                <div class="fb-group">
+                    <label for="fb-email">Email Address <span class="required">*</span></label>
+                    <input type="email" id="fb-email" class="fb-input" placeholder="e.g. alex@example.com" autocomplete="email" required />
+                    <span class="fb-error" id="fb-err-email"></span>
+                </div>
+
+                <!-- 3. Category -->
+                <div class="fb-group">
+                    <label for="fb-category">Feedback Category <span class="required">*</span></label>
+                    <select id="fb-category" class="fb-select" required>
+                        <option value="">-- Please select a category --</option>
+                        <option value="Review">Review (App experience &amp; usability)</option>
+                        <option value="Suggestion">Suggestion (Feature request or enhancement)</option>
+                        <option value="Bug Report">Bug Report (Unexpected behavior)</option>
+                    </select>
+                    <span class="fb-error" id="fb-err-category"></span>
+                </div>
+
+                <!-- 4. Rating -->
+                <div class="fb-group">
+                    <label>Overall Experience Rating <span class="required">*</span></label>
+                    <div class="fb-rating-container">
+                        <div class="fb-rating-options">
+                            <button type="button" class="fb-rating-btn" data-val="1" aria-label="1 star">★</button>
+                            <button type="button" class="fb-rating-btn" data-val="2" aria-label="2 stars">★</button>
+                            <button type="button" class="fb-rating-btn" data-val="3" aria-label="3 stars">★</button>
+                            <button type="button" class="fb-rating-btn" data-val="4" aria-label="4 stars">★</button>
+                            <button type="button" class="fb-rating-btn" data-val="5" aria-label="5 stars">★</button>
+                        </div>
+                        <input type="hidden" id="fb-rating" value="" />
+                    </div>
+                    <span class="fb-error" id="fb-err-rating"></span>
+                </div>
+
+                <!-- 5. Message -->
+                <div class="fb-group">
+                    <label for="fb-message">Your Feedback Message <span class="required">*</span></label>
+                    <textarea id="fb-message" class="fb-textarea" placeholder="Share your suggestions, review, or thoughts about the EcoTrack calculator..." required></textarea>
+                    <span class="fb-error" id="fb-err-message"></span>
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="fb-actions">
+                    <button type="submit" class="fb-btn-submit" id="fb-submit-btn">
+                        <span id="fb-submit-text">Submit Feedback</span>
+                        <span id="fb-submit-arrow">→</span>
+                    </button>
+                    <button type="reset" class="fb-btn-reset" id="fb-reset-btn">Reset Form</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="fb-footer">
+        <p>EcoTrack &copy; 2026 &middot; Environmental Sustainability Platform &middot; <a href="admin-feedback.html" class="fb-admin-link">Owner Portal</a></p>
+    </footer>
+
+    <script src="feedback.js"></script>
+</body>
+</html>

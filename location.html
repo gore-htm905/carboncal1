@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0F9D6E" />
+    <title>Location &amp; Distance Calculator – EcoTrack</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="location.css" />
+</head>
+<body class="loc-body">
+    <!-- Ambient background -->
+    <div class="loc-bg" aria-hidden="true">
+        <div class="loc-blob loc-blob-a"></div>
+        <div class="loc-blob loc-blob-b"></div>
+    </div>
+
+    <!-- Topbar Navigation -->
+    <header class="loc-topbar">
+        <a class="loc-brand" href="index.html">
+            <span class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+            <span>EcoTrack</span>
+        </a>
+        <div class="loc-nav-actions">
+            <a href="resources.html" class="loc-btn-ghost">📚 Habit Planner</a>
+            <a href="feedback.html" class="loc-btn-ghost">📝 Share Feedback</a>
+            <a href="index.html" class="loc-btn-ghost">← Back to Site</a>
+        </div>
+    </header>
+
+    <main class="loc-main">
+        <!-- Page Header -->
+        <div class="loc-header">
+            <span class="loc-eyebrow">Commute Planner</span>
+            <h1>Location &amp; <span class="text-gradient">Distance Calculator</span></h1>
+            <p>Estimate travel distances between geographical points to plan lower-carbon commutes, active transit, or shared rides.</p>
+        </div>
+
+        <!-- Privacy Explanation Notice -->
+        <div class="loc-privacy-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <div>
+                <strong>Privacy Commitment:</strong>
+                Your coordinates are requested only after you click the button below. Coordinates remain strictly in-memory for distance estimation and are never stored in databases, cookies, or local storage.
+            </div>
+        </div>
+
+        <!-- Section 1: User's Current Location -->
+        <section class="loc-card">
+            <h2>Current Location</h2>
+            <p class="loc-card-sub">
+                Detect your starting coordinates using your device's location service.
+            </p>
+
+            <div class="loc-coords-grid">
+                <div class="loc-coord-item">
+                    <div class="loc-coord-label">Current Latitude</div>
+                    <div class="loc-coord-val" id="loc-curr-lat">—</div>
+                </div>
+                <div class="loc-coord-item">
+                    <div class="loc-coord-label">Current Longitude</div>
+                    <div class="loc-coord-val" id="loc-curr-lon">—</div>
+                </div>
+            </div>
+
+            <button type="button" class="loc-btn-primary" id="loc-get-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+                <span>Get My Location</span>
+            </button>
+
+            <!-- Status Banner -->
+            <div id="loc-status-banner" class="loc-status-banner"></div>
+        </section>
+
+        <!-- Section 2: Destination & Distance Calculation -->
+        <section class="loc-card">
+            <h2>Destination &amp; Travel Distance</h2>
+            <p class="loc-card-sub">
+                Enter target coordinates or pick a common destination below to estimate the commute distance in kilometres.
+            </p>
+
+            <!-- Preset Destination Buttons -->
+            <div class="loc-presets-wrap">
+                <span class="loc-presets-label">Common Destinations:</span>
+                <div class="loc-presets-btns" id="loc-preset-buttons">
+                    <!-- Populated by location.js -->
+                </div>
+            </div>
+
+            <div class="loc-form-grid">
+                <div class="loc-field">
+                    <label for="loc-dest-lat">Destination Latitude (°)</label>
+                    <input type="number" id="loc-dest-lat" placeholder="e.g. 18.6517" step="any" min="-90" max="90" required />
+                    <span class="loc-field-help">Valid range: -90.00 to +90.00</span>
+                </div>
+                <div class="loc-field">
+                    <label for="loc-dest-lon">Destination Longitude (°)</label>
+                    <input type="number" id="loc-dest-lon" placeholder="e.g. 73.7615" step="any" min="-180" max="180" required />
+                    <span class="loc-field-help">Valid range: -180.00 to +180.00</span>
+                </div>
+            </div>
+
+            <!-- Manual origin fallback (if GPS permission denied or testing custom origin) -->
+            <details style="margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--color-text-secondary);">
+                <summary style="cursor: pointer; font-weight: 600; color: var(--color-brand); margin-bottom: 0.75rem;">
+                    ⚙️ Enter Custom Starting Coordinates (optional fallback)
+                </summary>
+                <div class="loc-form-grid" style="margin-top: 0.75rem;">
+                    <div class="loc-field">
+                        <label for="loc-manual-lat">Starting Latitude (°)</label>
+                        <input type="number" id="loc-manual-lat" placeholder="e.g. 18.5204" step="any" min="-90" max="90" />
+                    </div>
+                    <div class="loc-field">
+                        <label for="loc-manual-lon">Starting Longitude (°)</label>
+                        <input type="number" id="loc-manual-lon" placeholder="e.g. 73.8567" step="any" min="-180" max="180" />
+                    </div>
+                </div>
+            </details>
+
+            <button type="button" class="loc-btn-primary" id="loc-calc-btn">
+                <span>Calculate Distance</span>
+                <span>→</span>
+            </button>
+
+            <div id="loc-calc-error" style="display:none; color: #DC2626; font-size: 0.9rem; margin-top: 1rem; font-weight: 600;"></div>
+
+            <!-- Distance Result Box -->
+            <div class="loc-distance-result" id="loc-distance-result">
+                <div class="loc-res-label">Approximate Commute Distance</div>
+                <div class="loc-res-number" id="loc-distance-number">0.00 km</div>
+                <p class="loc-res-detail" id="loc-res-detail-text">Great-circle distance calculated between your starting point and destination.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="loc-footer">
+        <p>EcoTrack &copy; 2026 &middot; Environmental Sustainability Platform</p>
+    </footer>
+
+    <script src="location.js"></script>
+</body>
+</html>

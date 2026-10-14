@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0F9D6E" />
+    <title>Eco Action Planner – EcoTrack</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="resources.css" />
+</head>
+<body class="res-body">
+    <!-- Ambient decorative background -->
+    <div class="res-bg" aria-hidden="true">
+        <div class="res-blob res-blob-a"></div>
+        <div class="res-blob res-blob-b"></div>
+    </div>
+
+    <!-- Topbar Navigation -->
+    <header class="res-topbar">
+        <a class="res-brand" href="index.html">
+            <span class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+            <span>EcoTrack</span>
+        </a>
+        <div class="res-nav-actions">
+            <a href="location.html" class="res-btn-ghost">📍 Distance Calculator</a>
+            <a href="feedback.html" class="res-btn-ghost">📝 Share Feedback</a>
+            <a href="index.html" class="res-btn-ghost">← Back to Site</a>
+        </div>
+    </header>
+
+    <main class="res-main">
+        <!-- Page Header -->
+        <div class="res-header">
+            <span class="res-eyebrow">Sustainability Toolkit</span>
+            <h1>Eco Action Planner &amp; <span class="text-gradient">Habit Guide</span></h1>
+            <p>Practical everyday environmental actions you can adopt across home energy, sustainable commuting, and waste reduction.</p>
+        </div>
+
+        <!-- Section 1: Recommended Environmental Actions -->
+        <section class="res-section-card">
+            <h2>Recommended Sustainable Habits</h2>
+            <p class="res-section-intro">
+                High-leverage lifestyle actions organized by category, effort level, and environmental impact.
+            </p>
+
+            <!-- Cards dynamically rendered by resources.js using EcoAction objects -->
+            <div class="res-actions-grid" id="actions-grid">
+                <!-- Dynamically rendered via safe DOM APIs -->
+            </div>
+
+            <!-- Custom Action Creator -->
+            <div class="res-custom-box">
+                <h3>Add a Personal Eco Habit</h3>
+                <p style="font-size: 0.92rem; color: var(--color-text-secondary); margin-bottom: 1.25rem;">
+                    Define your own daily sustainability practice to keep track of actions that fit your routine:
+                </p>
+                <form id="new-action-form">
+                    <div class="res-form-grid">
+                        <div class="res-form-group">
+                            <label for="action-input-title">Action Name</label>
+                            <input type="text" id="action-input-title" placeholder="e.g. Wash laundry in cold water" required />
+                        </div>
+                        <div class="res-form-group">
+                            <label for="action-input-category">Category</label>
+                            <select id="action-input-category" class="res-select">
+                                <option value="Electricity">Electricity</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Waste">Waste</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+                        <div class="res-form-group">
+                            <label for="action-input-diff">Effort Level</label>
+                            <select id="action-input-diff" class="res-select">
+                                <option value="Easy">Easy</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div class="res-form-group">
+                            <label for="action-input-freq">Frequency</label>
+                            <select id="action-input-freq" class="res-select">
+                                <option value="Daily">Daily</option>
+                                <option value="Weekly">Weekly</option>
+                                <option value="Ongoing">Ongoing</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="res-form-group" style="margin-top: 1rem;">
+                        <label for="action-input-desc">Description</label>
+                        <input type="text" id="action-input-desc" placeholder="Briefly explain what to do and how it helps the environment..." required />
+                    </div>
+                    <div class="res-form-group" style="margin-top: 1rem;">
+                        <label for="action-input-impact">Estimated Impact (optional)</label>
+                        <input type="text" id="action-input-impact" placeholder="e.g. Cuts water heating energy by ~90%" />
+                    </div>
+                    <button type="submit" class="res-btn-submit" style="margin-top: 1.25rem;">
+                        <span>➕ Add Action to Guide</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="res-footer">
+        <p>EcoTrack &copy; 2026 &middot; Environmental Sustainability Platform &middot; Eco Action Planner</p>
+    </footer>
+
+    <script src="resources.js"></script>
+</body>
+</html>
