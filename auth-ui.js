@@ -3,20 +3,21 @@
 // ------------------------------------------------------------
 // Responsibilities:
 //   1. Show "Welcome, <First Name>" in the navbar when logged in
-//   2. Toggle Login button / Logout button / History nav link
-//   3. Logout: remove ONLY the session ("currentUser")
-//   4. Guard the calculator so an assessment cannot start while
-//      logged out (used by script.js via window.ecoTrackRequireLogin)
+//   2. Toggle Login button / Logout button / History / Dashboard links
+//   3. Logout: sign out via Supabase Auth and clear local draft state
+//   4. Guard the calculator and dashboard so access awaits session load
 //
-// Assessment history is NOT stored here. Every completed assessment
-// goes to Postgres through eco-data.js, and history.js reads it back
-// from there, so no page needs a local copy any more.
+// Assessment history is stored in Supabase Postgres through eco-data.js.
 // ============================================================
 
 "use strict";
 
 // ---------------------- State ----------------------
 let currentSupabaseUser = null;
+let authReadyResolve = null;
+window.ecoTrackAuthReady = new Promise(function (resolve) {
+  authReadyResolve = resolve;
+});
 
 function etGetCurrentUser() {
   return currentSupabaseUser;
@@ -27,13 +28,21 @@ function etFirstName(fullName) {
   return String(fullName || "").trim().split(/\s+/)[0] || "User";
 }
 
+function etClearLegacyAuthKeys() {
+  try {
+    localStorage.removeItem("users");
+    localStorage.removeItem("currentUser");
+  } catch (e) {
+    // Ignore storage access errors.
+  }
+}
+
 // ============================================================
 // NAVBAR STATE — welcome chip, Login/Logout, History link
 // ============================================================
 function applyAuthState() {
   const user = etGetCurrentUser();
 
-  // Collect every element that reacts to the auth state.
   const loginEls = document.querySelectorAll("[data-auth-login]");
   const logoutEls = document.querySelectorAll("[data-auth-logout]");
   const userChips = document.querySelectorAll("[data-auth-user]");
@@ -42,9 +51,6 @@ function applyAuthState() {
   const historyEls = document.querySelectorAll("[data-auth-history]");
   const dashboardEls = document.querySelectorAll("[data-auth-dashboard]");
 
-  // FOR LOOP - updating multiple navigation elements in one pass.
-  // Each loop walks its element collection and syncs it with the
-  // current login state stored in localStorage.
   for (let i = 0; i < nameEls.length; i++) {
     nameEls[i].textContent = user ? etFirstName(user.user_metadata?.full_name || user.email) : "";
   }
@@ -52,36 +58,39 @@ function applyAuthState() {
     avatarEls[i].textContent = user ? etFirstName(user.user_metadata?.full_name || user.email).charAt(0).toUpperCase() : "U";
   }
   for (let i = 0; i < userChips.length; i++) {
-    userChips[i].hidden = !user;        // welcome chip visible only when logged in
+    userChips[i].hidden = !user;
   }
   for (let i = 0; i < logoutEls.length; i++) {
-    logoutEls[i].hidden = !user;        // Logout visible only when logged in
+    logoutEls[i].hidden = !user;
   }
   for (let i = 0; i < loginEls.length; i++) {
-    loginEls[i].hidden = !!user;        // Login visible only when logged out
+    loginEls[i].hidden = !!user;
   }
   for (let i = 0; i < historyEls.length; i++) {
-    historyEls[i].hidden = !user;       // History link hidden when logged out
+    historyEls[i].hidden = !user;
   }
   for (let i = 0; i < dashboardEls.length; i++) {
-    dashboardEls[i].hidden = !user;     // Dashboard link hidden when logged out
+    dashboardEls[i].hidden = !user;
   }
 }
 
 // ============================================================
-// LOGOUT — removes ONLY the current session.
-// Registered accounts and assessment history remain untouched,
-// so logging back in later restores everything.
+// LOGOUT — signs out from Supabase and clears draft state
 // ============================================================
 function bindLogoutButtons() {
   const buttons = document.querySelectorAll("[data-auth-logout]");
   for (let i = 0; i < buttons.length; i++) {
     buttons[i].addEventListener("click", async function () {
-      if (typeof window.ecoTrackSupabase !== 'undefined') {
+      if (typeof window.ecoTrackSupabase !== "undefined") {
         await window.ecoTrackSupabase.auth.signOut();
       }
-      applyAuthState();                         // swap UI back to logged-out immediately
-      window.location.href = "login.html";      // return to the login page
+      currentSupabaseUser = null;
+      etClearLegacyAuthKeys();
+      try {
+        localStorage.removeItem("ecoTrack_v1");
+      } catch (e) {}
+      applyAuthState();
+      window.location.href = "login.html";
     });
   }
 }
@@ -92,23 +101,52 @@ function bindLogoutButtons() {
 let etLoginRedirectPending = false;
 
 function etShowLoginToast() {
-  if (document.getElementById("et-auth-toast")) return; // already showing
+  if (document.getElementById("et-auth-toast")) return;
   const toast = document.createElement("div");
   toast.id = "et-auth-toast";
   toast.className = "et-auth-toast";
   toast.setAttribute("role", "alert");
-  toast.innerHTML =
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>' +
-    '<div><div class="et-auth-toast-title">Login required</div>' +
-    '<div class="et-auth-toast-text">Please login first to start your assessment.<br />' +
-    "Your assessment history will be saved to your account.</div></div>";
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+
+  const circle = document.createElementNS(svgNS, "circle");
+  circle.setAttribute("cx", "12");
+  circle.setAttribute("cy", "12");
+  circle.setAttribute("r", "10");
+  const line1 = document.createElementNS(svgNS, "path");
+  line1.setAttribute("d", "M12 8v4");
+  const line2 = document.createElementNS(svgNS, "path");
+  line2.setAttribute("d", "M12 16h.01");
+  svg.appendChild(circle);
+  svg.appendChild(line1);
+  svg.appendChild(line2);
+
+  const body = document.createElement("div");
+  const title = document.createElement("div");
+  title.className = "et-auth-toast-title";
+  title.textContent = "Login required";
+  const text = document.createElement("div");
+  text.className = "et-auth-toast-text";
+  text.appendChild(document.createTextNode("Please login first to start your assessment."));
+  text.appendChild(document.createElement("br"));
+  text.appendChild(document.createTextNode("Your assessment history will be saved to your Supabase account."));
+  body.appendChild(title);
+  body.appendChild(text);
+
+  toast.appendChild(svg);
+  toast.appendChild(body);
   document.body.appendChild(toast);
 }
 
-// Called by script.js at the very top of renderCalculator().
-// Returns true when a user is logged in (assessment proceeds).
-// When logged out: shows the message, then redirects to login.html,
-// and returns false so NO part of the assessment is rendered.
 window.ecoTrackRequireLogin = function () {
   const user = etGetCurrentUser();
   if (user) return true;
@@ -123,26 +161,48 @@ window.ecoTrackRequireLogin = function () {
   return false;
 };
 
-// Keep the navbar in sync if another tab logs in/out.
-window.addEventListener("storage", function () {
+async function refreshSupabaseSession() {
+  if (!window.ecoTrackSupabase) {
+    currentSupabaseUser = null;
+    applyAuthState();
+    return null;
+  }
+  try {
+    const { data: { session } } = await window.ecoTrackSupabase.auth.getSession();
+    currentSupabaseUser = session ? session.user : null;
+  } catch (e) {
+    console.warn("EcoTrack auth: failed to refresh session.", e);
+    currentSupabaseUser = null;
+  }
   applyAuthState();
+  return currentSupabaseUser;
+}
+
+// Keep navbar synced if another tab logs in/out via Supabase storage keys.
+window.addEventListener("storage", function (e) {
+  if (!e.key || e.key.includes("auth-token") || e.key.startsWith("sb-")) {
+    refreshSupabaseSession();
+  }
 });
 
 // ---- Init ----
 async function initAuthUI() {
-  if (window.ecoTrackSupabase) {
-    const { data: { session } } = await window.ecoTrackSupabase.auth.getSession();
-    currentSupabaseUser = session ? session.user : null;
-    applyAuthState();
-    
-    window.ecoTrackSupabase.auth.onAuthStateChange((event, session) => {
-      currentSupabaseUser = session ? session.user : null;
-      applyAuthState();
-    });
-  } else {
-    applyAuthState();
-  }
+  etClearLegacyAuthKeys();
   bindLogoutButtons();
+
+  try {
+    if (window.ecoTrackSupabase) {
+      await refreshSupabaseSession();
+      window.ecoTrackSupabase.auth.onAuthStateChange(function (_event, session) {
+        currentSupabaseUser = session ? session.user : null;
+        applyAuthState();
+      });
+    } else {
+      applyAuthState();
+    }
+  } finally {
+    if (authReadyResolve) authReadyResolve(currentSupabaseUser);
+  }
 }
 
 initAuthUI();

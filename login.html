@@ -4,11 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0F9D6E" />
+    <meta name="description" content="Sign in to your EcoTrack student academic project account powered by Supabase Authentication." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F9D6E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/%3E%3C/svg%3E" />
     <title>Login – EcoTrack</title>
     <!-- Same fonts as the main EcoTrack site -->
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <!-- Supabase CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Supabase JS CDN (pinned exact version) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" crossorigin="anonymous"></script>
     <script src="supabase-client.js"></script>
     <link rel="stylesheet" href="login.css" />
 </head>
@@ -37,13 +39,13 @@
     <main class="auth-main">
         <!-- Promo panel (hidden on small screens) -->
         <section class="auth-panel">
-            <span class="auth-eyebrow">PCCoE Conservation Year 2026</span>
+            <span class="auth-eyebrow">Independent Student Academic Project · 2026</span>
             <h2>Track your footprint,<br />month after month.</h2>
-            <p class="auth-sub">Login to start an assessment and keep a private history of every result on this device.</p>
+            <p class="auth-sub">Sign in with your EcoTrack account to run assessments and view your history. Authentication and account data are stored securely in Supabase.</p>
             <ul class="auth-points">
-                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Private &amp; free — stored only on your device</li>
-                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Assessment history saved to your account</li>
-                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Transparent, sourced methodology</li>
+                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Powered by Supabase Authentication &amp; Postgres</li>
+                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Assessment history saved to your cloud account</li>
+                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Row-Level Security keeps your records private</li>
             </ul>
             <div class="auth-stat-card">
                 <div class="auth-stat-icon">
@@ -92,6 +94,9 @@
             </form>
 
             <p class="auth-switch">New to EcoTrack? <a href="register.html">Create an account</a></p>
+            <p class="auth-switch" style="font-size:0.82rem;margin-top:0.6rem;">
+                Educational student project · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a>
+            </p>
         </section>
     </main>
 

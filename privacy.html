@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0F9D6E" />
+    <meta name="description" content="Privacy Policy for EcoTrack, an independent student academic carbon footprint calculator powered by Supabase and Netlify." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F9D6E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/%3E%3C/svg%3E" />
+    <title>Privacy Policy – EcoTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="legal.css" />
+</head>
+<body class="legal-body">
+    <header class="legal-topbar">
+        <a class="legal-brand" href="index.html">
+            <span class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+            <span>EcoTrack</span>
+        </a>
+        <nav class="legal-nav" aria-label="Legal navigation">
+            <a href="terms.html">Terms of Use</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="index.html">← Back to EcoTrack</a>
+        </nav>
+    </header>
+
+    <main class="legal-main">
+        <article class="legal-card">
+            <span class="legal-eyebrow">Transparency &amp; Data Notice</span>
+            <h1>Privacy Policy</h1>
+            <p class="legal-updated">Last updated: December 24, 2026</p>
+
+            <div class="legal-callout">
+                <p><strong>Project Status:</strong> EcoTrack is an independent student academic project created for educational purposes. It is not a commercial service and does not imply official endorsement by any college, company, or third-party organization.</p>
+            </div>
+
+            <h2>1. Overview</h2>
+            <p>This Privacy Policy describes what information EcoTrack collects, where it is stored, and how it is used when you visit or create an account on this website. EcoTrack uses <strong>Supabase</strong> (Authentication and PostgreSQL database) for cloud-based accounts and data storage, and <strong>Netlify</strong> for static website hosting.</p>
+
+            <h2>2. Information Stored in Supabase (Cloud)</h2>
+            <p>When you register, sign in, complete assessments, or submit feedback, the following data is transmitted to and stored in the project's Supabase backend:</p>
+            <ul>
+                <li><strong>Account details:</strong> Full name, email address, and authentication credentials managed by Supabase Auth. EcoTrack's frontend code does not store passwords in browser <code>localStorage</code>.</li>
+                <li><strong>Assessment records:</strong> Transport, electricity, and waste inputs along with calculated monthly CO₂e estimates, Conservation Index, and Eco Grade.</li>
+                <li><strong>Daily challenges &amp; streaks:</strong> Assigned daily challenges, completion timestamps, carbon savings calculated server-side, and your device's IANA timezone name (used to determine your local calendar day).</li>
+                <li><strong>Feedback submissions:</strong> If you voluntarily submit the form on <a href="feedback.html">feedback.html</a>, your name, email address, category, star rating, and message are saved in Supabase for review by the project maintainer.</li>
+            </ul>
+
+            <h2>3. Aggregate Community Statistics</h2>
+            <p>The homepage displays aggregate counts (total registered members and total kg CO₂e saved across completed challenges in the current month). Individual user records and personal details are not exposed publicly.</p>
+
+            <h2>4. Information Kept Only in Your Browser</h2>
+            <ul>
+                <li><strong>Calculator draft:</strong> Temporary assessment inputs and latest calculated results are cached under <code>ecoTrack_v1</code> in <code>localStorage</code> while you use the wizard, and cleared on login/logout.</li>
+                <li><strong>Session navigation history:</strong> Section hashes visited during your session are stored in <code>sessionStorage</code> for the "Recent Pages" widget and cleared when you click "Clear History" or close the tab.</li>
+                <li><strong>Supabase session token:</strong> Supabase JS stores your authentication session in browser storage to keep you signed in across page loads.</li>
+                <li><strong>Location &amp; Distance Calculator (<a href="location.html">location.html</a>):</strong> Device GPS coordinates are requested only after you click "Get My Location." Coordinates remain strictly in memory for the Haversine distance calculation and are never stored or sent to any server.</li>
+            </ul>
+
+            <h2>5. Third-Party Services</h2>
+            <p>EcoTrack relies on the following external providers strictly to operate the website:</p>
+            <ul>
+                <li><strong>Supabase</strong> — Authentication and PostgreSQL database storage.</li>
+                <li><strong>Netlify</strong> — Static hosting and optional serverless backend functions.</li>
+                <li><strong>Google Fonts</strong> — Web typography.</li>
+                <li><strong>jsDelivr CDN</strong> — Serving the pinned Chart.js and Supabase JS libraries.</li>
+            </ul>
+            <p>EcoTrack does not run advertising networks, does not sell user data, and does not operate a marketing newsletter.</p>
+
+            <h2>6. Security Measures</h2>
+            <p>Access to personal assessments, streaks, and feedback records in Supabase is restricted using PostgreSQL Row-Level Security (RLS) policies scoped to the authenticated user (or authorized administrators for feedback review). As this is an educational project, please avoid reusing passwords from important banking, email, or personal accounts.</p>
+
+            <h2>7. Requests &amp; Questions</h2>
+            <p>To request review, correction, or deletion of your account or feedback submission, or to ask a question about this project's data practices, please submit a message through the <a href="feedback.html">Feedback Form</a> and indicate that your request relates to privacy or data removal.</p>
+        </article>
+    </main>
+
+    <footer class="legal-footer">
+        <p>EcoTrack &copy; 2026 &middot; Independent Student Academic Project &middot; <a href="terms.html">Terms of Use</a> &middot; <a href="index.html">Home</a></p>
+    </footer>
+</body>
+</html>

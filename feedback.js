@@ -17,6 +17,9 @@
 
 (function (window, document) {
   const ALLOWED_CATEGORIES = ["Review", "Suggestion", "Bug Report"];
+  const MAX_NAME_LENGTH = 120;
+  const MAX_EMAIL_LENGTH = 254;
+  const MAX_MESSAGE_LENGTH = 5000;
   let isSubmitting = false;
 
   /**
@@ -58,6 +61,8 @@
       errors.name = "Please enter your name.";
     } else if (name.length < 2) {
       errors.name = "Name must be at least 2 characters.";
+    } else if (name.length > MAX_NAME_LENGTH) {
+      errors.name = `Name must be ${MAX_NAME_LENGTH} characters or fewer.`;
     }
 
     // 2. Email validation
@@ -65,6 +70,8 @@
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email) {
       errors.email = "Please enter your email address.";
+    } else if (email.length > MAX_EMAIL_LENGTH) {
+      errors.email = `Email address must be ${MAX_EMAIL_LENGTH} characters or fewer.`;
     } else if (!emailRegex.test(email)) {
       errors.email = "Please enter a valid email address (e.g. name@example.com).";
     }
@@ -89,6 +96,8 @@
       errors.message = "Please enter your feedback message.";
     } else if (message.length < 5) {
       errors.message = "Your message should be at least 5 characters long.";
+    } else if (message.length > MAX_MESSAGE_LENGTH) {
+      errors.message = `Your message must be ${MAX_MESSAGE_LENGTH} characters or fewer.`;
     }
 
     return {
@@ -202,10 +211,11 @@
     };
 
     try {
-      const { data, error } = await supabase
+      // Do not chain .select() after insert: anonymous users have INSERT-only
+      // access on user_feedback and must not read back stored rows.
+      const { error } = await supabase
         .from("user_feedback")
-        .insert([feedbackPayload])
-        .select();
+        .insert([feedbackPayload]);
 
       if (error) {
         console.error("EcoTrack: Supabase feedback insert error:", error);
@@ -214,11 +224,13 @@
           userMessage = "The feedback database table has not been initialized in Supabase yet. Please apply the migration first.";
         } else if (error.code === "42501") {
           userMessage = "Database permission error. Row-Level Security policy rejected the submission.";
+        } else if (error.code === "23514") {
+          userMessage = `Please check your input: name must be 2–${MAX_NAME_LENGTH} characters, email must be valid (up to ${MAX_EMAIL_LENGTH} characters), and message must be 5–${MAX_MESSAGE_LENGTH} characters.`;
         }
         return { success: false, error: userMessage };
       }
 
-      return { success: true, data: data && data[0] ? data[0] : feedbackPayload };
+      return { success: true, data: feedbackPayload };
     } catch (networkError) {
       console.error("EcoTrack: Network or unexpected feedback error:", networkError);
       return {

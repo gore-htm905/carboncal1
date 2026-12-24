@@ -4,13 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0F9D6E" />
+    <meta name="description" content="Submit feedback, reviews, or bug reports for EcoTrack, an independent student academic project." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F9D6E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/%3E%3C/svg%3E" />
     <title>Share Your Feedback – EcoTrack</title>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="feedback.css" />
-    <!-- Supabase CDN and Client -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Supabase JS CDN (pinned exact version) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" crossorigin="anonymous"></script>
     <script src="supabase-client.js"></script>
 </head>
 <body class="fb-body">
@@ -40,7 +42,7 @@
         <div class="fb-header">
             <span class="fb-eyebrow">Community Voice</span>
             <h1>Share Your <span class="text-gradient">Feedback</span></h1>
-            <p>Help us improve EcoTrack. Share your reviews, ideas, and suggestions for future sustainability features.</p>
+            <p>Help us improve EcoTrack. Submissions (name, email, category, rating, and message) are stored in Supabase for review by the project maintainer.</p>
         </div>
 
         <!-- Feedback Form Card -->
@@ -58,14 +60,14 @@
                 <!-- 1. Name -->
                 <div class="fb-group">
                     <label for="fb-name">Full Name <span class="required">*</span></label>
-                    <input type="text" id="fb-name" class="fb-input" placeholder="e.g. Alex Morgan" autocomplete="name" required />
+                    <input type="text" id="fb-name" class="fb-input" placeholder="e.g. Alex Morgan" autocomplete="name" maxlength="120" required />
                     <span class="fb-error" id="fb-err-name"></span>
                 </div>
 
                 <!-- 2. Email -->
                 <div class="fb-group">
                     <label for="fb-email">Email Address <span class="required">*</span></label>
-                    <input type="email" id="fb-email" class="fb-input" placeholder="e.g. alex@example.com" autocomplete="email" required />
+                    <input type="email" id="fb-email" class="fb-input" placeholder="e.g. alex@example.com" autocomplete="email" maxlength="254" required />
                     <span class="fb-error" id="fb-err-email"></span>
                 </div>
 
@@ -100,7 +102,7 @@
                 <!-- 5. Message -->
                 <div class="fb-group">
                     <label for="fb-message">Your Feedback Message <span class="required">*</span></label>
-                    <textarea id="fb-message" class="fb-textarea" placeholder="Share your suggestions, review, or thoughts about the EcoTrack calculator..." required></textarea>
+                    <textarea id="fb-message" class="fb-textarea" placeholder="Share your suggestions, review, or thoughts about the EcoTrack calculator..." maxlength="5000" required></textarea>
                     <span class="fb-error" id="fb-err-message"></span>
                 </div>
 
@@ -117,7 +119,7 @@
     </main>
 
     <footer class="fb-footer">
-        <p>EcoTrack &copy; 2026 &middot; Environmental Sustainability Platform &middot; <a href="admin-feedback.html" class="fb-admin-link">Owner Portal</a></p>
+        <p>EcoTrack &copy; 2026 &middot; Independent Student Academic Project &middot; <a href="privacy.html" class="fb-admin-link">Privacy Policy</a> &middot; <a href="terms.html" class="fb-admin-link">Terms of Use</a> &middot; <a href="admin-feedback.html" class="fb-admin-link">Owner Portal</a></p>
     </footer>
 
     <script src="feedback.js"></script>

@@ -47,11 +47,15 @@
   }
 
   function recordVisit(hash) {
-    const cleanHash = hash || "#home";
-    const meta = ROUTE_META[cleanHash] || {
-      title: cleanHash.replace("#", "").replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()) || "Page",
-      icon: "📄"
-    };
+    const rawHash = typeof hash === "string" ? hash.trim() : "";
+    const cleanHash = rawHash.startsWith("#") ? rawHash : "#home";
+    const safeLabel = cleanHash.slice(1).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const meta = Object.prototype.hasOwnProperty.call(ROUTE_META, cleanHash)
+      ? ROUTE_META[cleanHash]
+      : {
+          title: safeLabel || "Page",
+          icon: "📄"
+        };
 
     const history = getVisitedHistory();
     const lastEntry = history[history.length - 1];
@@ -120,27 +124,47 @@
     }
 
     filtered.forEach((entry) => {
+      const safeHash = typeof entry.hash === "string" && entry.hash.startsWith("#") ? entry.hash : "#home";
       const item = document.createElement("div");
       item.className = "hist-entry-item";
-      item.role = "button";
+      item.setAttribute("role", "button");
       item.tabIndex = 0;
 
-      item.innerHTML = `
-        <div class="hist-entry-left">
-          <span class="hist-entry-icon">${entry.icon}</span>
-          <div class="hist-entry-info">
-            <span class="hist-entry-title">${entry.title}</span>
-            <span class="hist-entry-route">${entry.hash}</span>
-          </div>
-        </div>
-        <span class="hist-entry-time">${entry.timestamp}</span>
-      `;
+      const left = document.createElement("div");
+      left.className = "hist-entry-left";
 
-      item.addEventListener("click", () => navigateToRoute(entry.hash));
+      const iconSpan = document.createElement("span");
+      iconSpan.className = "hist-entry-icon";
+      iconSpan.textContent = String(entry.icon || "📄");
+
+      const info = document.createElement("div");
+      info.className = "hist-entry-info";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "hist-entry-title";
+      titleSpan.textContent = String(entry.title || "Page");
+
+      const routeSpan = document.createElement("span");
+      routeSpan.className = "hist-entry-route";
+      routeSpan.textContent = safeHash;
+
+      info.appendChild(titleSpan);
+      info.appendChild(routeSpan);
+      left.appendChild(iconSpan);
+      left.appendChild(info);
+
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "hist-entry-time";
+      timeSpan.textContent = String(entry.timestamp || "");
+
+      item.appendChild(left);
+      item.appendChild(timeSpan);
+
+      item.addEventListener("click", () => navigateToRoute(safeHash));
       item.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          navigateToRoute(entry.hash);
+          navigateToRoute(safeHash);
         }
       });
 

@@ -62,13 +62,26 @@
     return "★".repeat(r) + "☆".repeat(5 - r);
   }
 
+  const ALLOWED_STATUSES = ["new", "reviewed", "resolved"];
+
   /**
-   * Escapes HTML string to prevent XSS
+   * Normalizes a feedback status to an allowlisted value
+   */
+  function safeStatus(status) {
+    const val = String(status || "new").toLowerCase();
+    return ALLOWED_STATUSES.includes(val) ? val : "new";
+  }
+
+  /**
+   * Escapes HTML string (including quotes) to prevent XSS in text and attributes
    */
   function escapeHtml(str) {
-    const div = document.createElement("div");
-    div.textContent = str || "";
-    return div.innerHTML;
+    return String(str === null || str === undefined ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   /**
@@ -310,9 +323,13 @@
     if (emptyEl) emptyEl.hidden = true;
 
     items.forEach((item) => {
+      const safeId = escapeHtml(item.id);
+      const statusVal = safeStatus(item.status);
+      const safeRating = Math.max(1, Math.min(5, Number(item.rating) || 1));
+
       const card = document.createElement("article");
       card.className = "af-card-item";
-      card.id = `fb-card-${item.id}`;
+      card.id = `fb-card-${String(item.id || "")}`;
 
       // Category badge class
       let catClass = "af-badge-review";
@@ -341,8 +358,8 @@
           </div>
           <div class="af-card-meta-right">
             <span class="af-badge-category ${catClass}">${escapeHtml(item.category)}</span>
-            <span class="af-stars" title="${item.rating} out of 5 stars">${renderStars(item.rating)}</span>
-            <span class="af-timestamp">${formatTimestamp(item.created_at)}</span>
+            <span class="af-stars" title="${safeRating} out of 5 stars">${renderStars(safeRating)}</span>
+            <span class="af-timestamp">${escapeHtml(formatTimestamp(item.created_at))}</span>
           </div>
         </div>
 
@@ -351,16 +368,16 @@
         <div class="af-card-footer">
           <div class="af-status-display">
             <span>Current Status:</span>
-            <span class="af-status-pill ${escapeHtml(item.status || "new")}" id="pill-${item.id}">
-              ${escapeHtml(item.status || "new")}
+            <span class="af-status-pill ${statusVal}" id="pill-${safeId}">
+              ${statusVal}
             </span>
           </div>
           <div class="af-status-controls">
-            <label for="status-select-${item.id}" style="font-size:0.82rem;font-weight:600;color:#5B6558;">Update:</label>
-            <select class="af-status-select" id="status-select-${item.id}" data-feedback-id="${item.id}">
-              <option value="new" ${item.status === "new" ? "selected" : ""}>New</option>
-              <option value="reviewed" ${item.status === "reviewed" ? "selected" : ""}>Reviewed</option>
-              <option value="resolved" ${item.status === "resolved" ? "selected" : ""}>Resolved</option>
+            <label for="status-select-${safeId}" style="font-size:0.82rem;font-weight:600;color:#5B6558;">Update:</label>
+            <select class="af-status-select" id="status-select-${safeId}" data-feedback-id="${safeId}">
+              <option value="new" ${statusVal === "new" ? "selected" : ""}>New</option>
+              <option value="reviewed" ${statusVal === "reviewed" ? "selected" : ""}>Reviewed</option>
+              <option value="resolved" ${statusVal === "resolved" ? "selected" : ""}>Resolved</option>
             </select>
           </div>
         </div>
@@ -409,14 +426,15 @@
       }
 
       // Update local item
+      const normalizedStatus = safeStatus(newStatus);
       const item = allFeedbackItems.find((i) => i.id === feedbackId);
-      if (item) item.status = newStatus;
+      if (item) item.status = normalizedStatus;
 
       // Update pill in DOM
       const pill = document.getElementById(`pill-${feedbackId}`);
       if (pill) {
-        pill.textContent = newStatus;
-        pill.className = `af-status-pill ${newStatus}`;
+        pill.textContent = normalizedStatus;
+        pill.className = `af-status-pill ${normalizedStatus}`;
       }
 
       showToast(`Status updated to "${newStatus}"`, "success");

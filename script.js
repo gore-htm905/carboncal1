@@ -112,6 +112,14 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function fmt(n, d = 0) {
   return Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 function setAppHtml(html) {
   const app = document.getElementById("app");
   app.innerHTML = html;
@@ -355,17 +363,11 @@ const newsletterForm = document.getElementById("newsletter-form");
 if (newsletterForm) {
   newsletterForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const input = document.getElementById("newsletter-email");
-    const value = input && input.value.trim();
-    if (!value || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
-      input.focus();
-      input.style.borderColor = "var(--color-danger)";
-      setTimeout(() => { input.style.borderColor = ""; }, 1500);
-      return;
-    }
-    newsletterForm.innerHTML =
-      '<p style="display:inline-flex;align-items:center;gap:0.4rem;color:#2DBE8E;font-weight:600;">' + icon("checkCircle", 18) +
-      ' Thanks — you\'re on the list! Watch your inbox for the first eco tip.</p>';
+    newsletterForm.textContent = "";
+    const msg = document.createElement("p");
+    msg.style.cssText = "color:var(--color-text-secondary);font-size:0.9rem;margin:0;";
+    msg.textContent = "Newsletter sign-up is currently unavailable. This academic project does not collect marketing emails.";
+    newsletterForm.appendChild(msg);
   });
 }
 
@@ -406,7 +408,7 @@ async function renderHome() {
     </div>
     <div class="container hero-inner">
       <div class="hero-copy">
-        <span class="eyebrow reveal reveal-up">PCCoE Conservation Year 2026</span>
+        <span class="eyebrow reveal reveal-up">Independent Student Academic Project · 2026</span>
         <h1 class="reveal reveal-up" style="transition-delay:80ms">Know Where Your <span class="text-gradient">Energy Goes</span></h1>
         <p class="reveal reveal-up" style="transition-delay:160ms">EcoTrack breaks down your carbon footprint into a simple monthly number — in kg, not vague tonnes — and turns it into daily habits you can actually check.</p>
         <div class="cta-group reveal reveal-up" style="transition-delay:240ms">
@@ -760,30 +762,27 @@ function renderContact() {
         <div class="contact-card reveal reveal-up">
           <div class="ct-icon">${icon("mail", 22)}</div>
           <div>
-            <h3>Email</h3>
-            <p><a href="mailto:info@ecotrack.org">info@ecotrack.org</a></p>
+            <h3>Project Feedback</h3>
+            <p>EcoTrack is an independent student academic project. Use the feedback form to share questions, suggestions, or bug reports.</p>
+            <div style="margin-top:0.5rem;"><a href="feedback.html" class="btn btn-ghost btn-sm">Open Feedback Form →</a></div>
           </div>
         </div>
         <div class="contact-card reveal reveal-up" style="transition-delay:90ms">
-          <div class="ct-icon">${icon("phone", 22)}</div>
+          <div class="ct-icon">${icon("shield", 22)}</div>
           <div>
-            <h3>Phone</h3>
-            <p>+1 (555) 123‑4567</p>
+            <h3>Privacy &amp; Data</h3>
+            <p>Account and assessment data are stored in Supabase. Review our policies before creating an account.</p>
+            <div style="margin-top:0.5rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a href="privacy.html" class="btn btn-ghost btn-sm">Privacy Policy</a>
+              <a href="terms.html" class="btn btn-ghost btn-sm">Terms of Use</a>
+            </div>
           </div>
         </div>
         <div class="contact-card reveal reveal-up" style="transition-delay:180ms">
-          <div class="ct-icon">${icon("clock", 22)}</div>
+          <div class="ct-icon">${icon("globe", 22)}</div>
           <div>
-            <h3>Response time</h3>
-            <p>We usually reply within one business day.</p>
-          </div>
-        </div>
-        <div class="contact-card reveal reveal-up" style="transition-delay:240ms">
-          <div class="ct-icon">${icon("mail", 22)}</div>
-          <div>
-            <h3>Share Feedback</h3>
-            <p>Have ideas, suggestions, or reviews? Help us shape a more useful EcoTrack experience.</p>
-            <div style="margin-top:0.5rem;"><a href="feedback.html" class="btn btn-ghost btn-sm">Share Feedback →</a></div>
+            <h3>About This Project</h3>
+            <p>Built as a student educational web application with HTML, CSS, JavaScript, Supabase Auth, and Netlify hosting. Not affiliated with or endorsed by any commercial brand or institution.</p>
           </div>
         </div>
       </div>
@@ -803,7 +802,11 @@ const STEP_META = [
 ];
 
 async function renderCalculator() {
-  // ---- Auth guard (added): starting an assessment requires login. ----
+  // Wait for Supabase session initialization before evaluating the auth guard.
+  if (window.ecoTrackAuthReady && typeof window.ecoTrackAuthReady.then === "function") {
+    await window.ecoTrackAuthReady;
+  }
+  // ---- Auth guard: starting an assessment requires login. ----
   if (typeof window.ecoTrackRequireLogin === "function" && !window.ecoTrackRequireLogin()) return;
 
   wizard.step = 0;
@@ -913,18 +916,7 @@ function stepHtml(step) {
       <div class="field">
         <div class="fl-field select">
           <div class="fl-icon">${icon("car", 18)}</div>
-          <select class="fl-input" id="usage" name="usage" required onchange="
-            const modeSel = document.getElementById('mode');
-            modeSel.innerHTML = '<option value=\\'\\' selected disabled></option>';
-            if(this.value === 'private') {
-              modeSel.innerHTML += '<option value=\\'car\\'>Car</option><option value=\\'bike\\'>Motorbike</option><option value=\\'bicycle\\'>Bicycle</option><option value=\\'walking\\'>Walking</option>';
-            } else if(this.value === 'public') {
-              modeSel.innerHTML += '<option value=\\'bus\\'>Bus</option><option value=\\'train\\'>Train</option><option value=\\'metro\\'>Metro</option>';
-            }
-            modeSel.value = '';
-            document.getElementById('fuel').innerHTML = '<option value=\\'\\' selected disabled></option>';
-            document.getElementById('fuel').closest('.field').style.display = 'none';
-          ">
+          <select class="fl-input" id="usage" name="usage" required>
             <option value="" selected disabled></option>
             <option value="private">Private</option>
             <option value="public">Public</option>
@@ -936,36 +928,7 @@ function stepHtml(step) {
       <div class="field">
         <div class="fl-field select">
           <div class="fl-icon">${icon("car", 18)}</div>
-          <select class="fl-input" id="mode" name="mode" required onchange="
-            const fuelSel = document.getElementById('fuel');
-            const fuelWrap = fuelSel.closest('.field');
-            fuelSel.innerHTML = '<option value=\\'\\' selected disabled></option>';
-            if(['car'].includes(this.value)) {
-              fuelSel.innerHTML += '<option value=\\'petrol\\'>Petrol</option><option value=\\'diesel\\'>Diesel</option><option value=\\'cng\\'>CNG</option><option value=\\'electric\\'>Electric</option>';
-              fuelWrap.style.display = 'block';
-              fuelSel.required = true;
-            } else if(['bike'].includes(this.value)) {
-              fuelSel.innerHTML += '<option value=\\'petrol\\'>Petrol</option><option value=\\'electric\\'>Electric</option>';
-              fuelWrap.style.display = 'block';
-              fuelSel.required = true;
-            } else if(['bus'].includes(this.value)) {
-              fuelSel.innerHTML += '<option value=\\'diesel\\'>Diesel</option><option value=\\'cng\\'>CNG</option><option value=\\'electric\\'>Electric</option>';
-              fuelWrap.style.display = 'block';
-              fuelSel.required = true;
-            } else if(['train'].includes(this.value)) {
-              fuelSel.innerHTML += '<option value=\\'diesel\\'>Diesel</option><option value=\\'electric\\'>Electric</option>';
-              fuelWrap.style.display = 'block';
-              fuelSel.required = true;
-            } else if(['metro'].includes(this.value)) {
-              fuelSel.innerHTML += '<option value=\\'electricity\\'>Electricity</option>';
-              fuelWrap.style.display = 'block';
-              fuelSel.required = true;
-            } else {
-              fuelSel.innerHTML += '<option value=\\'none\\' selected>No Fuel</option>';
-              fuelWrap.style.display = 'none';
-              fuelSel.required = false;
-            }
-          ">
+          <select class="fl-input" id="mode" name="mode" required>
             <option value="" selected disabled></option>
           </select>
           <label class="fl-label" for="mode">Mode of transport</label>
@@ -1119,10 +1082,96 @@ function validateForm(form) {// The program checks whether the input is required
   return ok;
 }
 
+function populateSelectOptions(selectEl, options, includePlaceholder) {
+  selectEl.textContent = "";
+  if (includePlaceholder) {
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = "";
+    emptyOpt.selected = true;
+    emptyOpt.disabled = true;
+    selectEl.appendChild(emptyOpt);
+  }
+  options.forEach(([value, label, selected]) => {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = label;
+    if (selected) opt.selected = true;
+    selectEl.appendChild(opt);
+  });
+}
+
+function bindTransportSelects(form) {
+  const usageSel = form.querySelector("#usage");
+  const modeSel = form.querySelector("#mode");
+  const fuelSel = form.querySelector("#fuel");
+  if (!usageSel || !modeSel || !fuelSel) return;
+
+  const fuelWrap = fuelSel.closest(".field");
+  const MODE_OPTIONS = {
+    private: [
+      ["car", "Car"],
+      ["bike", "Motorbike"],
+      ["bicycle", "Bicycle"],
+      ["walking", "Walking"],
+    ],
+    public: [
+      ["bus", "Bus"],
+      ["train", "Train"],
+      ["metro", "Metro"],
+    ],
+  };
+  const FUEL_OPTIONS = {
+    car: [
+      ["petrol", "Petrol"],
+      ["diesel", "Diesel"],
+      ["cng", "CNG"],
+      ["electric", "Electric"],
+    ],
+    bike: [
+      ["petrol", "Petrol"],
+      ["electric", "Electric"],
+    ],
+    bus: [
+      ["diesel", "Diesel"],
+      ["cng", "CNG"],
+      ["electric", "Electric"],
+    ],
+    train: [
+      ["diesel", "Diesel"],
+      ["electric", "Electric"],
+    ],
+    metro: [
+      ["electricity", "Electricity"],
+    ],
+  };
+
+  usageSel.addEventListener("change", () => {
+    populateSelectOptions(modeSel, MODE_OPTIONS[usageSel.value] || [], true);
+    modeSel.value = "";
+    populateSelectOptions(fuelSel, [], true);
+    if (fuelWrap) fuelWrap.style.display = "none";
+    fuelSel.required = false;
+  });
+
+  modeSel.addEventListener("change", () => {
+    const opts = FUEL_OPTIONS[modeSel.value];
+    if (opts) {
+      populateSelectOptions(fuelSel, opts, true);
+      if (fuelWrap) fuelWrap.style.display = "block";
+      fuelSel.required = true;
+    } else {
+      populateSelectOptions(fuelSel, [["none", "No Fuel", true]], false);
+      if (fuelWrap) fuelWrap.style.display = "none";
+      fuelSel.required = false;
+    }
+  });
+}
+
 function bindStep(step) {
   const form = document.getElementById("assessment-form");
   if (!form) return;
   clearOnInput(form);
+  if (step === 0) bindTransportSelects(form);
   const back = form.querySelector("[data-back]");
   if (back) {
     back.addEventListener("click", () => { wizard.dir = "back"; wizard.step -= 1; showStep(); });
@@ -1893,12 +1942,12 @@ async function renderDashboard() {
         // No challenge completed yet, show CTA
         ctaHtml = `
           <!-- Start Streak CTA -->
-          <section class="streak-cta" id="streak-cta" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:2rem;text-align:center;margin-bottom:2rem;" class="reveal reveal-up">
+          <section class="streak-cta reveal reveal-up" id="streak-cta" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:2rem;text-align:center;margin-bottom:2rem;">
             <h2>Ready to start your carbon-saving journey?</h2>
             <p style="color:var(--color-text-muted);margin-bottom:1.5rem;">Turn these insights into action! Join the daily challenge and build your conservation streak.</p>
             <div style="display:flex;gap:1rem;justify-content:center;">
-              <button class="btn btn-primary" onclick="startStreak()">Start My Streak</button>
-              <button class="btn btn-secondary" style="background:transparent;border:1px solid var(--color-border);color:var(--color-text-secondary);padding:0.75rem 1.5rem;border-radius:8px;font-family:inherit;font-weight:600;cursor:pointer;" onclick="hideStreakCTA()">Maybe Later</button>
+              <button type="button" class="btn btn-primary" id="btn-start-streak">Start My Streak</button>
+              <button type="button" class="btn btn-secondary" id="btn-hide-streak-cta" style="background:transparent;border:1px solid var(--color-border);color:var(--color-text-secondary);padding:0.75rem 1.5rem;border-radius:8px;font-family:inherit;font-weight:600;cursor:pointer;">Maybe Later</button>
             </div>
           </section>
         `;
@@ -1979,7 +2028,7 @@ async function renderDashboard() {
           <div class="grade-body">
             <div class="grade-title">Eco Grade</div>
             <div class="grade-track"><div class="grade-bar" data-width="${gradeW}"></div></div>
-            <div class="grade-rank">${icon("users", 15)} Better than ${rankPct}% of the community</div>
+            <div class="grade-rank">${icon("gauge", 15)} Conservation Index score: ${rankPct}/100 (benchmark = 50)</div>
           </div>
         </div>
       </div>
@@ -2027,6 +2076,7 @@ async function renderDashboard() {
           <div class="rl-number" data-countup-target="${fmt(r.equivalents.treesAnnual, 0)}" data-decimals="0">0</div>
           <div class="rl-label">mature trees needed to absorb this over a year, at your current monthly rate</div>
         </div>
+      </div>
       ${ctaHtml}
 
       <section class="rec-section" id="recommendations">
@@ -2045,6 +2095,10 @@ async function renderDashboard() {
   mountSavings(r.projected, r.totalKg);
   mountTrend(r.totalKg);
   initGradeBar();
+  const startStreakBtn = document.getElementById("btn-start-streak");
+  if (startStreakBtn) startStreakBtn.addEventListener("click", () => window.startStreak());
+  const hideStreakBtn = document.getElementById("btn-hide-streak-cta");
+  if (hideStreakBtn) hideStreakBtn.addEventListener("click", () => window.hideStreakCTA());
   initPageEffects(document.getElementById("app"));
 }
 
@@ -2163,6 +2217,9 @@ window.completeDailyChallenge = async function(assignmentId, button) {
 // streak and today's challenge, all derived from the signed-in user's
 // own calendar day in their own timezone.
 window.renderStreakDashboard = async function() {
+  if (window.ecoTrackAuthReady && typeof window.ecoTrackAuthReady.then === "function") {
+    await window.ecoTrackAuthReady;
+  }
   if (typeof window.ecoTrackRequireLogin === "function" && !window.ecoTrackRequireLogin()) return;
   if (!window.EcoData) return;
   const user = await window.EcoData.currentUser();
@@ -2199,7 +2256,7 @@ window.renderStreakDashboard = async function() {
     challengeCardHtml = `
       <div class="kpi-card reveal reveal-up" style="grid-column: 1 / -1; padding: 2rem;">
         <div class="eyebrow" style="margin-bottom: 0.75rem;">TODAY'S ECO CHALLENGE</div>
-        <h3 style="margin:0 0 .5rem; font-size:1.35rem;">${challenge.message || 'Complete your assessment to receive your personalized daily goal.'}</h3>
+        <h3 style="margin:0 0 .5rem; font-size:1.35rem;">${escapeHtml(challenge.message || 'Complete your assessment to receive your personalized daily goal.')}</h3>
         <p style="margin:0; color:var(--color-text-muted);">Challenges are chosen from the area that drives your footprint, so an assessment is needed first.</p>
         <a href="#calculator" class="btn btn-primary" style="align-self: flex-start; margin-top:1.5rem;">Start assessment <span class="btn-arrow" aria-hidden="true">→</span></a>
       </div>`;
@@ -2212,8 +2269,8 @@ window.renderStreakDashboard = async function() {
           <div class="kpi-icon" style="color: #2DBE8E;">${icon("checkCircle", 32)}</div>
           <div>
             <h3 style="margin:0; font-size:1.4rem;">Challenge completed</h3>
-            <p style="margin:0.5rem 0 0.25rem; color:var(--color-text-muted); font-size:1rem;">${challenge.title || ''}</p>
-            <p style="margin:0; font-size:1rem;">You saved <strong>${window.EcoData.num(amount, 2)} kg CO₂e</strong> · ${when}</p>
+            <p style="margin:0.5rem 0 0.25rem; color:var(--color-text-muted); font-size:1rem;">${escapeHtml(challenge.title || '')}</p>
+            <p style="margin:0; font-size:1rem;">You saved <strong>${escapeHtml(window.EcoData.num(amount, 2))} kg CO₂e</strong> · ${escapeHtml(when)}</p>
           </div>
         </div>
       </div>`;
@@ -2232,16 +2289,16 @@ window.renderStreakDashboard = async function() {
         <div style="display:flex; align-items:flex-start; gap: 1rem;">
           <div class="kpi-icon">${icon("target", 24)}</div>
           <div>
-            <h3 style="margin:0; font-size:1.4rem;">${challenge.title || ''}</h3>
-            ${challenge.description ? `<p style="margin:0.5rem 0 0.5rem; color:var(--color-text-muted); font-size:1rem;">${challenge.description}</p>` : ''}
-            ${challenge.action ? `<p style="margin:0 0 1rem; font-size:1rem;"><strong>Do this:</strong> ${challenge.action}</p>` : ''}
+            <h3 style="margin:0; font-size:1.4rem;">${escapeHtml(challenge.title || '')}</h3>
+            ${challenge.description ? `<p style="margin:0.5rem 0 0.5rem; color:var(--color-text-muted); font-size:1rem;">${escapeHtml(challenge.description)}</p>` : ''}
+            ${challenge.action ? `<p style="margin:0 0 1rem; font-size:1rem;"><strong>Do this:</strong> ${escapeHtml(challenge.action)}</p>` : ''}
             <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              ${tags.map((t) => `<span style="background: rgba(255,255,255,0.4); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600;">${t}</span>`).join('')}
+              ${tags.map((t) => `<span style="background: rgba(255,255,255,0.4); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600;">${escapeHtml(t)}</span>`).join('')}
             </div>
           </div>
         </div>
         <button type="button" class="btn btn-primary js-complete-challenge" data-challenge-id="${window.EcoData.attr(challenge.id)}" style="align-self: flex-start; margin-left: 3.5rem;">Complete Challenge</button>
-        <p style="margin:-1rem 0 0 3.5rem; font-size:0.85rem; color:var(--color-text-muted);">One challenge per day, for ${window.EcoData.prettyDate(challenge.challenge_date, tz)}.</p>
+        <p style="margin:-1rem 0 0 3.5rem; font-size:0.85rem; color:var(--color-text-muted);">One challenge per day, for ${escapeHtml(window.EcoData.prettyDate(challenge.challenge_date, tz))}.</p>
       </div>`;
   }
 
@@ -2261,7 +2318,7 @@ window.renderStreakDashboard = async function() {
         <span class="eyebrow">Your Eco Streak 🌱</span>
         <h1>${cur > 0 ? `${cur} day${cur === 1 ? '' : 's'} strong` : 'Your journey <span class="text-gradient">starts today</span>'}</h1>
         <p style="color:var(--color-text-muted); max-width: 46rem; margin: 0 auto;">
-          Your streak is tracked against your local day (${tz}). Come back each day to keep it alive.
+          Your streak is tracked against your local day (${escapeHtml(tz)}). Come back each day to keep it alive.
         </p>
       </header>
 
@@ -2286,9 +2343,9 @@ window.renderStreakDashboard = async function() {
       <h2 style="font-size: 1.4rem; margin-bottom: 1rem; margin-top: 3rem;" class="reveal reveal-up">Your Eco Profile</h2>
       <div class="metric-grid" style="margin-bottom: 3rem;">
         ${assessment
-          ? kpi("chart", window.EcoData.num(assessment.monthly_footprint, 1) + " kg CO₂e", "Monthly Footprint", "")
-            + kpi("trophy", assessment.eco_grade || "—", "Eco Grade", "")
-            + kpi("trendDown", window.EcoData.categoryLabel(assessment.target_category), "Main Improvement Area", "")
+          ? kpi("chart", escapeHtml(window.EcoData.num(assessment.monthly_footprint, 1)) + " kg CO₂e", "Monthly Footprint", "")
+            + kpi("trophy", escapeHtml(assessment.eco_grade || "—"), "Eco Grade", "")
+            + kpi("trendDown", escapeHtml(window.EcoData.categoryLabel(assessment.target_category)), "Main Improvement Area", "")
           : '<div class="kpi-card" style="grid-column: 1/-1">Complete your assessment to receive your personalized daily goal.</div>'}
       </div>
 

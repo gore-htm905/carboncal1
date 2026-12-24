@@ -176,12 +176,18 @@ function createActionCard(action, index) {
 
   const diffEl = document.createElement("span");
   diffEl.className = "action-meta-item";
-  diffEl.innerHTML = `<strong>Difficulty:</strong> ${action.difficulty}`;
+  const diffLabel = document.createElement("strong");
+  diffLabel.textContent = "Difficulty:";
+  diffEl.appendChild(diffLabel);
+  diffEl.appendChild(document.createTextNode(" " + action.difficulty));
   metaRow.appendChild(diffEl);
 
   const impactEl = document.createElement("span");
   impactEl.className = "action-meta-item action-impact";
-  impactEl.innerHTML = `<strong>Impact:</strong> ${action.estimatedImpact}`;
+  const impactLabel = document.createElement("strong");
+  impactLabel.textContent = "Impact:";
+  impactEl.appendChild(impactLabel);
+  impactEl.appendChild(document.createTextNode(" " + action.estimatedImpact));
   metaRow.appendChild(impactEl);
 
   card.appendChild(metaRow);

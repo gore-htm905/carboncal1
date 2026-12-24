@@ -8,18 +8,40 @@
  *   - SUPABASE_URL: e.g. https://ldmwbxqjpunbuzxxpzkv.supabase.co
  *   - SUPABASE_SERVICE_ROLE_KEY: Secret key from Supabase Dashboard > Project Settings > API
  *   - ADMIN_EMAILS: Comma-separated list of authorized administrator emails
+ *   - ALLOWED_ORIGINS (optional): Comma-separated CORS allowlist origins
  */
 
 const { createClient } = require("@supabase/supabase-js");
 
-exports.handler = async function (event, context) {
-  // CORS headers
-  const headers = {
-    "Access-Control-Allow-Origin": "*",
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://spiffy-meringue-b844e9.netlify.app",
+];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function buildCorsHeaders(requestOrigin) {
+  const configured = (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const allowedOrigins = configured.length ? configured : DEFAULT_ALLOWED_ORIGINS;
+  const allowOrigin = requestOrigin && allowedOrigins.includes(requestOrigin)
+    ? requestOrigin
+    : allowedOrigins[0];
+
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Allow-Methods": "GET, PATCH, OPTIONS",
-    "Content-Type": "application/json"
+    "Cache-Control": "no-store",
+    "Content-Type": "application/json",
+    "X-Content-Type-Options": "nosniff",
   };
+}
+
+exports.handler = async function (event) {
+  const requestOrigin = event.headers.origin || event.headers.Origin || "";
+  const headers = buildCorsHeaders(requestOrigin);
 
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 204, headers, body: "" };
@@ -33,26 +55,26 @@ exports.handler = async function (event, context) {
       statusCode: 500,
       headers,
       body: JSON.stringify({
-        error: "Missing SUPABASE_SERVICE_ROLE_KEY in Netlify environment variables."
-      })
+        error: "Server configuration error: missing SUPABASE_SERVICE_ROLE_KEY.",
+      }),
     };
   }
 
   // 1. Authenticate the caller from the Bearer token
   const authHeader = event.headers.authorization || event.headers.Authorization || "";
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
+  const token = match ? match[1].trim() : "";
 
   if (!token) {
     return {
       statusCode: 401,
       headers,
-      body: JSON.stringify({ error: "Missing or invalid Authorization header." })
+      body: JSON.stringify({ error: "Missing or invalid Authorization header." }),
     };
   }
 
-  // Create admin service client
   const adminClient = createClient(supabaseUrl, serviceKey, {
-    auth: { autoRefreshToken: false, persistSession: false }
+    auth: { autoRefreshToken: false, persistSession: false },
   });
 
   // Verify caller JWT with Supabase Auth
@@ -61,18 +83,21 @@ exports.handler = async function (event, context) {
     return {
       statusCode: 401,
       headers,
-      body: JSON.stringify({ error: "Invalid or expired session token." })
+      body: JSON.stringify({ error: "Invalid or expired session token." }),
     };
   }
 
-  // 2. Check authorization: check ADMIN_EMAILS env var or feedback_admins table
+  // 2. Check authorization: verified email in ADMIN_EMAILS or row in feedback_admins
   let isAuthorized = false;
   const adminEmails = (process.env.ADMIN_EMAILS || "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
-  if (adminEmails.includes(user.email.toLowerCase())) {
+  const userEmail = typeof user.email === "string" ? user.email.trim().toLowerCase() : "";
+  const emailVerified = Boolean(user.email_confirmed_at);
+
+  if (userEmail && emailVerified && adminEmails.includes(userEmail)) {
     isAuthorized = true;
   } else {
     const { data: adminRow } = await adminClient
@@ -89,8 +114,8 @@ exports.handler = async function (event, context) {
       statusCode: 403,
       headers,
       body: JSON.stringify({
-        error: "Forbidden: Your account is not authorized as an EcoTrack administrator."
-      })
+        error: "Forbidden: Your account is not authorized as an EcoTrack administrator.",
+      }),
     };
   }
 
@@ -102,7 +127,7 @@ exports.handler = async function (event, context) {
       .order("created_at", { ascending: false });
 
     if (error) {
-      return { statusCode: 500, headers, body: JSON.stringify({ error: error.message }) };
+      return { statusCode: 500, headers, body: JSON.stringify({ error: "Failed to load feedback records." }) };
     }
 
     return { statusCode: 200, headers, body: JSON.stringify({ data }) };
@@ -118,13 +143,13 @@ exports.handler = async function (event, context) {
     }
 
     const { feedbackId, status } = body;
-    if (!feedbackId || !["new", "reviewed", "resolved"].includes(status)) {
+    if (!feedbackId || !UUID_PATTERN.test(String(feedbackId)) || !["new", "reviewed", "resolved"].includes(status)) {
       return {
         statusCode: 400,
         headers,
         body: JSON.stringify({
-          error: "Missing feedbackId or invalid status (must be 'new', 'reviewed', or 'resolved')."
-        })
+          error: "Missing or invalid feedbackId (UUID required) or status ('new', 'reviewed', or 'resolved').",
+        }),
       };
     }
 
@@ -136,7 +161,7 @@ exports.handler = async function (event, context) {
       .single();
 
     if (error) {
-      return { statusCode: 500, headers, body: JSON.stringify({ error: error.message }) };
+      return { statusCode: 500, headers, body: JSON.stringify({ error: "Failed to update feedback status." }) };
     }
 
     return { statusCode: 200, headers, body: JSON.stringify({ success: true, data }) };

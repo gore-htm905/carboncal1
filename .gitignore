@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+netlify/functions/node_modules/
+
+# Build output & Netlify local state
+dist/
+.netlify/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Local logs & temporary files
+*.log
+v5out.txt
+npm-debug.log*
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

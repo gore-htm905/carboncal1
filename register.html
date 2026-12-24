@@ -4,11 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0F9D6E" />
+    <meta name="description" content="Create an EcoTrack account for this independent student academic carbon footprint calculator. Account data is stored in Supabase." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F9D6E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/%3E%3C/svg%3E" />
     <title>Create Account – EcoTrack</title>
     <!-- Same fonts as the main EcoTrack site -->
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <!-- Supabase CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Supabase JS CDN (pinned exact version) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" crossorigin="anonymous"></script>
     <script src="supabase-client.js"></script>
     <link rel="stylesheet" href="login.css" />
 </head>
@@ -37,21 +39,21 @@
     <main class="auth-main">
         <!-- Promo panel (hidden on small screens) -->
         <section class="auth-panel">
-            <span class="auth-eyebrow">PCCoE Conservation Year 2026</span>
+            <span class="auth-eyebrow">Independent Student Academic Project · 2026</span>
             <h2>Create your account,<br />start your streak.</h2>
-            <p class="auth-sub">Register once — then every completed assessment is saved to your own private history.</p>
+            <p class="auth-sub">Register once using Supabase Authentication — your completed assessments and daily streaks are saved to your cloud account.</p>
             <ul class="auth-points">
-                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Your data never leaves this browser</li>
-                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Compare progress across assessments</li>
-                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Personal welcome in the navbar</li>
+                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Stored securely in Supabase Authentication &amp; Postgres</li>
+                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Compare progress across your saved assessments</li>
+                <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Protected by Row-Level Security policies</li>
             </ul>
             <div class="auth-stat-card">
                 <div class="auth-stat-icon">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
                 </div>
                 <div>
-                    <div class="auth-stat-value">Free forever</div>
-                    <div class="auth-stat-label">No servers, no tracking</div>
+                    <div class="auth-stat-value">Cloud-synced history</div>
+                    <div class="auth-stat-label">Supabase Auth &amp; Database</div>
                 </div>
             </div>
         </section>
@@ -87,13 +89,13 @@
                 <div class="auth-field">
                     <label class="auth-label" for="reg-password">Password</label>
                     <div class="auth-control">
-                        <input type="password" id="reg-password" name="password" placeholder="At least 6 characters" autocomplete="new-password" required />
+                        <input type="password" id="reg-password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required />
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         <button type="button" class="auth-eye" data-eye-for="reg-password" aria-label="Show password">
                             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
                     </div>
-                    <p class="auth-hint" id="pw-hint">Use at least 6 characters.</p>
+                    <p class="auth-hint" id="pw-hint">Use at least 8 characters.</p>
                     <p class="auth-error" id="reg-password-error"></p>
                 </div>
 
@@ -113,6 +115,9 @@
             </form>
 
             <p class="auth-switch">Already have an account? <a href="login.html">Login instead</a></p>
+            <p class="auth-switch" style="font-size:0.82rem;margin-top:0.6rem;">
+                By creating an account, you agree to our <a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy Policy</a>.
+            </p>
         </section>
     </main>
 

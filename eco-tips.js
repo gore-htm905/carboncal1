@@ -213,6 +213,8 @@
     }
     const initialTransportTip = getTransportTip(initialMode);
 
+    const allowedSeverities = ["info", "warning", "success"];
+    const severity = allowedSeverities.includes(mainRec.severity) ? mainRec.severity : "info";
     const widgetHtml = `
       <div class="smart-tips-card" id="smart-tips-widget">
         <div class="smart-tips-header">
@@ -229,11 +231,9 @@
               <h4>Your Recommended Action</h4>
             </div>
             <div class="smart-tips-content">
-              <div class="smart-rec-badge smart-rec-${mainRec.severity}">
-                Focus Area: ${mainRec.category}
-              </div>
-              <h5 class="smart-rec-title">${mainRec.title}</h5>
-              <p class="smart-rec-message">${mainRec.message}</p>
+              <div class="smart-rec-badge smart-rec-${severity}" id="smart-rec-badge"></div>
+              <h5 class="smart-rec-title" id="smart-rec-title"></h5>
+              <p class="smart-rec-message" id="smart-rec-message"></p>
             </div>
           </div>
 
@@ -246,18 +246,18 @@
             <div class="smart-tips-content">
               <label for="smart-tips-mode-select" class="smart-label">Select your primary travel mode for commute tips:</label>
               <select id="smart-tips-mode-select" class="smart-select">
-                <option value="car" ${initialMode === "car" ? "selected" : ""}>Car (Petrol / Diesel / Electric)</option>
-                <option value="bike" ${initialMode === "bike" ? "selected" : ""}>Two-Wheeler / Motorbike</option>
-                <option value="bus" ${initialMode === "bus" ? "selected" : ""}>Public Bus</option>
-                <option value="train" ${initialMode === "train" ? "selected" : ""}>Suburban / Regional Train</option>
-                <option value="metro" ${initialMode === "metro" ? "selected" : ""}>Electric Metro</option>
-                <option value="bicycle" ${initialMode === "bicycle" ? "selected" : ""}>Bicycle</option>
-                <option value="walking" ${initialMode === "walking" ? "selected" : ""}>Walking</option>
+                <option value="car">Car (Petrol / Diesel / Electric)</option>
+                <option value="bike">Two-Wheeler / Motorbike</option>
+                <option value="bus">Public Bus</option>
+                <option value="train">Suburban / Regional Train</option>
+                <option value="metro">Electric Metro</option>
+                <option value="bicycle">Bicycle</option>
+                <option value="walking">Walking</option>
               </select>
 
               <div class="smart-tip-output" id="smart-tip-output">
-                <div class="smart-impact-tag" id="smart-impact-tag">${initialTransportTip.impact}</div>
-                <p id="smart-tip-text" class="smart-tip-text">${initialTransportTip.tip}</p>
+                <div class="smart-impact-tag" id="smart-impact-tag"></div>
+                <p id="smart-tip-text" class="smart-tip-text"></p>
               </div>
             </div>
           </div>
@@ -267,15 +267,30 @@
 
     container.innerHTML = widgetHtml;
 
+    const badgeEl = container.querySelector("#smart-rec-badge");
+    const titleEl = container.querySelector("#smart-rec-title");
+    const messageEl = container.querySelector("#smart-rec-message");
+    if (badgeEl) badgeEl.textContent = "Focus Area: " + String(mainRec.category || "General");
+    if (titleEl) titleEl.textContent = String(mainRec.title || "");
+    if (messageEl) messageEl.textContent = String(mainRec.message || "");
+
     const selectEl = container.querySelector("#smart-tips-mode-select");
     const impactTag = container.querySelector("#smart-impact-tag");
     const tipText = container.querySelector("#smart-tip-text");
 
+    if (selectEl) {
+      const validModes = ["car", "bike", "bus", "train", "metro", "bicycle", "walking"];
+      const normalizedInitial = String(initialMode || "car").toLowerCase();
+      selectEl.value = validModes.includes(normalizedInitial) ? normalizedInitial : "car";
+    }
+    if (impactTag) impactTag.textContent = String(initialTransportTip.impact || "");
+    if (tipText) tipText.textContent = String(initialTransportTip.tip || "");
+
     if (selectEl && impactTag && tipText) {
       selectEl.addEventListener("change", function () {
         const result = getTransportTip(this.value);
-        impactTag.textContent = result.impact;
-        tipText.textContent = result.tip;
+        impactTag.textContent = String(result.impact || "");
+        tipText.textContent = String(result.tip || "");
       });
     }
   }
