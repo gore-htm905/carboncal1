@@ -68,7 +68,7 @@
             <!-- Alert area: registration success / "login required" / already logged in -->
             <div id="auth-alert" class="auth-alert success" hidden></div>
 
-            <form id="login-form" novalidate>
+            <form id="login-form" method="post" novalidate>
                 <div class="auth-field">
                     <label class="auth-label" for="login-email">Email</label>
                     <div class="auth-control">
@@ -90,7 +90,7 @@
                     <p class="auth-error" id="login-password-error"></p>
                 </div>
 
-                <button type="submit" class="auth-btn" id="login-submit">Login</button>
+                <button type="submit" class="auth-btn" id="login-submit" disabled>Login</button>
             </form>
 
             <p class="auth-switch">New to EcoTrack? <a href="register.html">Create an account</a></p>

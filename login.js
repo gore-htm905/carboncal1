@@ -156,14 +156,55 @@ function consumePrefillEmail() {
   }
 }
 
+function isSupabaseAuthReady() {
+  return Boolean(
+    window.ecoTrackSupabase &&
+    window.ecoTrackSupabase.auth &&
+    typeof window.ecoTrackSupabase.auth.signInWithPassword === "function" &&
+    typeof window.ecoTrackSupabase.auth.signUp === "function"
+  );
+}
+
+function setSubmitAvailability(btn, ready) {
+  if (!btn) return;
+  btn.disabled = !ready;
+  if (!ready) {
+    btn.setAttribute("aria-disabled", "true");
+  } else {
+    btn.removeAttribute("aria-disabled");
+  }
+}
+
 // ============================================================
 // REGISTRATION
 // ============================================================
 const registerForm = document.getElementById("register-form");
 
 if (registerForm) {
+  const registerSubmitBtn = document.getElementById("register-submit");
+  const authReady = isSupabaseAuthReady();
+  setSubmitAvailability(registerSubmitBtn, authReady);
+
+  if (!authReady) {
+    showAlert(
+      "error",
+      "Authentication service unavailable.",
+      "Unable to connect to the authentication service. Please refresh the page and try again."
+    );
+  }
+
   registerForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+
+    if (!isSupabaseAuthReady()) {
+      setSubmitAvailability(registerSubmitBtn, false);
+      showAlert(
+        "error",
+        "Authentication service unavailable.",
+        "Unable to connect to the authentication service. Please refresh the page and try again."
+      );
+      return;
+    }
 
     const name = document.getElementById("reg-name").value.trim();
     const email = document.getElementById("reg-email").value.trim().toLowerCase();
@@ -234,7 +275,7 @@ if (registerForm) {
       return;
     }
 
-    const btn = document.getElementById("register-submit");
+    const btn = registerSubmitBtn;
     btn.disabled = true;
     btn.textContent = "Creating account...";
 
@@ -288,8 +329,30 @@ if (registerForm) {
 const loginForm = document.getElementById("login-form");
 
 if (loginForm) {
+  const loginSubmitBtn = document.getElementById("login-submit");
+  const authReady = isSupabaseAuthReady();
+  setSubmitAvailability(loginSubmitBtn, authReady);
+
+  if (!authReady) {
+    showAlert(
+      "error",
+      "Authentication service unavailable.",
+      "Unable to connect to the authentication service. Please refresh the page and try again."
+    );
+  }
+
   loginForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+
+    if (!isSupabaseAuthReady()) {
+      setSubmitAvailability(loginSubmitBtn, false);
+      showAlert(
+        "error",
+        "Authentication service unavailable.",
+        "Unable to connect to the authentication service. Please refresh the page and try again."
+      );
+      return;
+    }
 
     const email = document.getElementById("login-email").value.trim().toLowerCase();
     const password = document.getElementById("login-password").value;
@@ -319,7 +382,7 @@ if (loginForm) {
       return;
     }
 
-    const btn = document.getElementById("login-submit");
+    const btn = loginSubmitBtn;
     btn.disabled = true;
     btn.textContent = "Logging in...";
 
